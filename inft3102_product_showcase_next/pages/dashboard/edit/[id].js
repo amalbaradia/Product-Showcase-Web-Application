@@ -7,6 +7,7 @@ import Header from '../../../components/Header';
 import NavBar from '../../../components/NavBar';
 import Footer from '../../../components/Footer';
 
+// Reuse fetching logic from Assignment 2 (DRY Principle)
 export async function getStaticPaths() {
     const res = await client.getEntries({ content_type: 'product' });
     const paths = res.items.map((entry) => ({ params: { id: entry.sys.id } }));
@@ -26,10 +27,11 @@ export default function EditProductPage({ product }) {
     const router = useRouter();
     const { user, isAdmin, isLoading } = useAuth();
 
-    // 1. Form State
+    // 1. Form State (Includes new 'price' field)
     const [title, setTitle] = useState(product?.fields?.title || '');
     const [description, setDescription] = useState(product?.fields?.description || '');
     const [category, setCategory] = useState(product?.fields?.category || '');
+    const [price, setPrice] = useState(product?.fields?.price || '');
     const [status, setStatus] = useState('');
 
     // 2. Permission Check
@@ -52,7 +54,8 @@ export default function EditProductPage({ product }) {
             const res = await fetch(`/api/posts?id=${router.query.id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title, description, category }),
+                // Include 'price' in the request body
+                body: JSON.stringify({ title, description, category, price }),
             });
 
             if (res.ok) {
@@ -107,11 +110,22 @@ export default function EditProductPage({ product }) {
                             />
                         </div>
 
+                        <div>
+                            <label style={{display: 'block', marginBottom: '5px'}}>Price ($)</label>
+                            <input
+                                type="number"
+                                step="0.01"
+                                value={price}
+                                onChange={(e) => setPrice(e.target.value)}
+                                style={{ width: '100%', padding: '8px' }}
+                            />
+                        </div>
+
                         {/* Read-Only Author Field (Requirement) */}
                         <div>
                             <label style={{display: 'block', marginBottom: '5px'}}>Author (Read Only)</label>
                             <input
-                                value={product.fields.author}
+                                value={product.fields.author || 'Unknown'}
                                 readOnly
                                 disabled
                                 style={{ width: '100%', padding: '8px', background: '#f0f0f0', color: '#666' }}

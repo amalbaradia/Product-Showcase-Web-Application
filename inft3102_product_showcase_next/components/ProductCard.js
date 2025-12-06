@@ -1,34 +1,29 @@
 // components/ProductCard.js
 import Link from 'next/link';
 import Image from 'next/image';
-import { useAuth } from './AuthContext'; // 1. Import the Auth Hook
+import { useAuth } from './AuthContext';
 
 export default function ProductCard({ product }) {
     const { fields, sys } = product;
-    const { title, author, image } = fields;
+    // We still get 'author' data for logic, but we won't display it
+    const { title, author, image, price } = fields;
 
-    // 2. Get the current user info
     const { user, isAdmin } = useAuth();
 
-    // 3. Determine Permissions
-    // You can edit if you are the Admin OR if you are the Author
+    // Permissions logic
     const isOwner = user?.email === author;
     const canManage = isAdmin || isOwner;
 
-    // 4. Handle Delete Button Click
     const handleDelete = async () => {
-        // Confirm before deleting
         if (!confirm(`Are you sure you want to delete "${title}"?`)) return;
 
         try {
-            // Call our protected API to delete the post
             const res = await fetch(`/api/posts?id=${sys.id}`, {
                 method: 'DELETE',
             });
 
             if (res.ok) {
                 alert('Deleted successfully!');
-                // Reload the page to remove the product from the list
                 window.location.reload();
             } else {
                 const data = await res.json();
@@ -51,14 +46,16 @@ export default function ProductCard({ product }) {
             )}
 
             <h3>{title}</h3>
-            <p>By: {author}</p>
 
-            {/* View Details Link */}
-            <Link href={`/products/${sys.id}`} style={{ display: 'block', marginBottom: '10px', fontWeight: 'bold' }}>
+            {/* PRICE DISPLAY (Optional - add this if you want price on the card too) */}
+            {price && <p style={{ color: '#28a745', fontWeight: 'bold' }}>${price}</p>}
+
+            {/* "By: Author" LINE REMOVED HERE */}
+
+            <Link href={`/products/${sys.id}`} style={{ display: 'block', margin: '10px 0', fontWeight: 'bold' }}>
                 View Details
             </Link>
 
-            {/* 5. Conditional Rendering: Only show these buttons if allowed */}
             {canManage && (
                 <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', borderTop: '1px solid #eee', paddingTop: '10px' }}>
                     <Link href={`/dashboard/edit/${sys.id}`} style={{ color: '#0070f3', textDecoration: 'none' }}>

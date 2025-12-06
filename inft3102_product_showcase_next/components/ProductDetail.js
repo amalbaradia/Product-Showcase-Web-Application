@@ -3,14 +3,21 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 export default function ProductDetail({ product }) {
-    const { title, description, author, image } = product.fields;
+    // We still get 'author' from data, but we just won't render it below
+    const { title, description, image, price } = product.fields;
 
     return (
         <article className="product-detail">
             <h2>{title}</h2>
-            <p>
-                <strong>Author:</strong> {author}
-            </p>
+
+            {/* Price Display */}
+            {price && (
+                <p style={{ fontSize: '1.5rem', color: '#28a745', fontWeight: 'bold', margin: '10px 0' }}>
+                    ${price}
+                </p>
+            )}
+
+            {/* AUTHOR SECTION REMOVED FROM HERE */}
 
             {image && image.fields?.file && (
                 <div className="product-images">
